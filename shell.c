@@ -1,24 +1,59 @@
 #include "main.h"
 
-int main(void)
+/**
+ * main - read and execute commands
+ * @argc: number of arguments
+ * @argv: arguments of the shell
+ * Return: last command status
+ */
+int main(int argc, char **argv)
 {
-char *line = NULL;
-int i = 0;
-size_t n = 0;
-ssize_t l = 0;
-char **arr = NULL;
-char *token;
-pid_t pid;
+	char *line = NULL;
+	char **arr;
+	size_t n = 0;
+	int count = 0;
+	int status = 0;
 
-while (1)
+	(void)argc;
+	while (1)
+	{
+		if (isatty(STDIN_FILENO))
+			write(STDOUT_FILENO, "$ ", 2);
+		if (getline(&line, &n, stdin) == -1)
+			break;
+		count++;
+		arr = split_line(line);
+		if (arr == NULL)
+		{
+			perror("malloc");
+			status = 1;
+			break;
+		}
+		if (arr[0] != NULL)
+			status = run_command(arr, line, argv[0], count);
+		free(arr);
+	}
+	if (isatty(STDIN_FILENO))
+		write(STDOUT_FILENO, "\n", 1);
+	free(line);
+	return (status);
+}
+
+/**
+ * split_line - split a line into words
+ * @line: command line
+ * Return: array of arguments or NULL
+ */
+char **split_line(char *line)
 {
-	write(1, "$ ", 2);
-	l = getline(&line, &n, stdin);
-	if (l == -1)
-		break;
-	i = 0;
+	char **arr;
+	char *token;
+	int i = 0;
+
+	arr = malloc(sizeof(char *) * (strlen(line) + 1));
+	if (arr == NULL)
+		return (NULL);
 	token = strtok(line, " \n\t");
-	arr = malloc(sizeof(char *) * 20);
 	while (token != NULL)
 	{
 		arr[i] = token;
@@ -26,17 +61,5 @@ while (1)
 		i++;
 	}
 	arr[i] = NULL;
-	pid = fork();
-	if (pid == 0)
-	{
-		execve(arr[0], arr, environ);
-		exit(0);
-	}
-	else
-		wait(NULL);
-	free(arr);
-}
-
-free(line);
-return(0);
+	return (arr);
 }
