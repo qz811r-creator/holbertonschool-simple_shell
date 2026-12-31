@@ -1,6 +1,24 @@
 #include "main.h"
 
 /**
+ * print_env - print the current environment
+ * Return: 0 on success, 1 on failure
+ */
+int print_env(void)
+{
+	int i = 0;
+
+	while (environ[i] != NULL)
+	{
+		printf("%s\n", environ[i]);
+		i++;
+	}
+	if (fflush(stdout) == EOF)
+		return (1);
+	return (0);
+}
+
+/**
  * main - read and execute commands
  * @argc: number of arguments
  * @argv: arguments of the shell
@@ -35,7 +53,9 @@ int main(int argc, char **argv)
 			free(line);
 			return (status);
 		}
-		if (arr[0] != NULL)
+		if (arr[0] != NULL && strcmp(arr[0], "env") == 0)
+			status = print_env();
+		else if (arr[0] != NULL)
 			status = run_command(arr, line, argv[0], count);
 		free(arr);
 	}
