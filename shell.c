@@ -29,6 +29,12 @@ int main(int argc, char **argv)
 			status = 1;
 			break;
 		}
+		if (arr[0] != NULL && strcmp(arr[0], "exit") == 0)
+		{
+			free(arr);
+			free(line);
+			return (status);
+		}
 		if (arr[0] != NULL)
 			status = run_command(arr, line, argv[0], count);
 		free(arr);
